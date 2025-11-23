@@ -2,7 +2,7 @@ import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import type { ReactElement } from "react";
 import { useCallback, useEffect, useMemo } from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import { FlatList, RefreshControl, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { EmptyState } from "@/src/components/common/EmptyState";
 import { ErrorState } from "@/src/components/common/ErrorState";
@@ -42,11 +42,14 @@ const FavoritesScreen = (): ReactElement => {
   }, [courses, favoriteCodes]);
 
   const renderEmptyState = () => {
-    if (!isHydrated || isLoading) {
+    const isFetchingCourses = isLoading || !hasInitialized;
+    const hasFavoriteCodes = favoriteCodes.length > 0;
+
+    if (!isHydrated || isFetchingCourses) {
       return <LoadingIndicator label="Loading favorites" />;
     }
 
-    if (!favoriteCodes.length) {
+    if (!hasFavoriteCodes) {
       return (
         <EmptyState
           title="No favorites yet"
@@ -55,7 +58,16 @@ const FavoritesScreen = (): ReactElement => {
       );
     }
 
-    return <ErrorState message={error ?? favoritesError ?? "Unable to load saved courses"} />;
+    if (favoritesError || error) {
+      return <ErrorState message={favoritesError ?? error ?? "Unable to load saved courses"} />;
+    }
+
+    return (
+      <EmptyState
+        title="Favorites syncing"
+        message="Hang tight while we match your saved courses to the latest catalog."
+      />
+    );
   };
 
   const renderItem = useCallback(
@@ -75,7 +87,7 @@ const FavoritesScreen = (): ReactElement => {
     [toggleFavorite]
   );
 
-  const contentPadding = favoriteCourses.length
+  const contentPadding: StyleProp<ViewStyle> = favoriteCourses.length
     ? { padding: 20, paddingBottom: 32 }
     : { flexGrow: 1, padding: 20, justifyContent: "center" };
 

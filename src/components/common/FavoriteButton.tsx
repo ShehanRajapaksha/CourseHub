@@ -19,16 +19,15 @@ export const FavoriteButton = memo(
 			onToggle?.();
 		};
 
-		const containerClass =
-			tone === "onDark"
-				? "bg-white/15 border border-white/25"
-				: "bg-white border border-gray-200 shadow-sm";
+		const containerClass = tone === "onDark"
+			? "bg-slate-900/70 border border-white/15"
+			: "bg-white border border-slate-200 shadow-sm dark:bg-slate-800/60 dark:border-slate-700";
 
 		const iconColor = isActive
 			? "#f43f5e"
 			: tone === "onDark"
-				? "#f8fafc"
-				: "#94a3b8";
+				? "#f1f5f9"
+				: "#64748b";
 
 		return (
 			<Pressable
