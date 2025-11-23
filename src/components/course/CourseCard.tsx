@@ -1,4 +1,5 @@
 import { FavoriteButton } from "@/src/components/common/FavoriteButton";
+import { useThemeStore } from "@/src/store/themeStore";
 import type { Course } from "@/src/types/course";
 import { formatCapacity, formatDuration, formatRating } from "@/src/utils/format";
 import { memo } from "react";
@@ -14,6 +15,8 @@ interface CourseCardProps {
 
 export const CourseCard = memo(
   ({ course, onPress, showFavoriteButton = false, isFavorite = false, onToggleFavorite }: CourseCardProps) => {
+  const resolvedScheme = useThemeStore((state) => state.resolvedScheme);
+  const favoriteTone = resolvedScheme === "dark" ? "onDark" : "onLight";
   return (
     <Pressable
       onPress={onPress}
@@ -30,7 +33,7 @@ export const CourseCard = memo(
             {formatRating(course.rating)}
           </Text>
           {showFavoriteButton ? (
-            <FavoriteButton isActive={isFavorite} onToggle={onToggleFavorite} />
+            <FavoriteButton isActive={isFavorite} onToggle={onToggleFavorite} tone={favoriteTone} />
           ) : null}
         </View>
       </View>

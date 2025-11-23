@@ -5,7 +5,7 @@ interface ReadingListProps {
 }
 
 export const ReadingList = ({ materials }: ReadingListProps) => (
-  <View className="rounded-3xl bg-white p-4 shadow-sm shadow-black/5 dark:bg-gray-900">
+  <View className="rounded-3xl bg-white p-4 shadow-sm shadow-black/5 dark:bg-gray-900 my-4">
     <Text className="text-lg font-semibold text-gray-900 dark:text-gray-100">Required Reading</Text>
     {materials.length === 0 ? (
       <Text className="mt-2 text-sm text-gray-500 dark:text-gray-400">
