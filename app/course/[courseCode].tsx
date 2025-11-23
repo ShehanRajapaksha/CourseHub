@@ -2,7 +2,6 @@ import * as Linking from "expo-linking";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ErrorState } from "@/src/components/common/ErrorState";
 import { LoadingIndicator } from "@/src/components/common/LoadingIndicator";
@@ -11,6 +10,7 @@ import { CourseInfoGrid } from "@/src/components/course/CourseInfoGrid";
 import { ReadingList } from "@/src/components/course/ReadingList";
 import { useCourseDetail } from "@/src/hooks/useCourseDetail";
 import { useCourseStore } from "@/src/store/courseStore";
+import { useFavoritesStore } from "@/src/store/favoritesStore";
 import type { CourseDetail } from "@/src/types/course";
 
 export default function CourseDetailScreen() {
@@ -19,6 +19,8 @@ export default function CourseDetailScreen() {
     state.courses.find((item) => item.code === courseCode)
   );
   const { data, isLoading, error } = useCourseDetail({ courseCode });
+  const favoriteCodes = useFavoritesStore((state) => state.favoriteCodes);
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
 
   const fallbackDetail: CourseDetail | null = course
     ? {
@@ -55,6 +57,8 @@ export default function CourseDetailScreen() {
     ];
   }, [detail]);
 
+  const isFavorite = courseCode ? favoriteCodes.includes(courseCode) : false;
+
   const handleContactInstructor = useCallback(() => {
     if (!detail?.instructorEmail) {
       return;
@@ -62,11 +66,24 @@ export default function CourseDetailScreen() {
     Linking.openURL(`mailto:${detail.instructorEmail}`);
   }, [detail?.instructorEmail]);
 
+  const handleToggleFavorite = useCallback(() => {
+    if (!courseCode) {
+      return;
+    }
+    toggleFavorite(courseCode);
+  }, [courseCode, toggleFavorite]);
+
   return (
-    <SafeAreaView className="flex-1 bg-gray-50 dark:bg-gray-950">
-      <Stack.Screen options={{ title: course?.name ?? courseCode ?? "Course" }} />
+    <View className="flex-1 bg-gray-50 dark:bg-gray-950">
+      <Stack.Screen options={{ title: detail?.name || "Course detail" }} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 }}>
-        {course ? <CourseHero course={course} /> : null}
+        {course ? (
+          <CourseHero
+            course={course}
+            isFavorite={isFavorite}
+            onToggleFavorite={handleToggleFavorite}
+          />
+        ) : null}
 
         {isLoading && <LoadingIndicator label="Fetching detail" />}
         {error && !isLoading && <ErrorState message={error} />}
@@ -105,6 +122,6 @@ export default function CourseDetailScreen() {
           </View>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
