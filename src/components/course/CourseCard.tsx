@@ -1,3 +1,4 @@
+import { FavoriteButton } from "@/src/components/common/FavoriteButton";
 import type { Course } from "@/src/types/course";
 import { formatCapacity, formatDuration, formatRating } from "@/src/utils/format";
 import { memo } from "react";
@@ -6,9 +7,13 @@ import { Pressable, Text, View } from "react-native";
 interface CourseCardProps {
   course: Course;
   onPress?: () => void;
+  showFavoriteButton?: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
-export const CourseCard = memo(({ course, onPress }: CourseCardProps) => {
+export const CourseCard = memo(
+  ({ course, onPress, showFavoriteButton = false, isFavorite = false, onToggleFavorite }: CourseCardProps) => {
   return (
     <Pressable
       onPress={onPress}
@@ -20,9 +25,14 @@ export const CourseCard = memo(({ course, onPress }: CourseCardProps) => {
             {course.department}
           </Text>
         </View>
-        <Text className="text-sm font-semibold text-amber-500">
-          {formatRating(course.rating)}
-        </Text>
+        <View className="flex-row items-center gap-2">
+          <Text className="text-sm font-semibold text-amber-500">
+            {formatRating(course.rating)}
+          </Text>
+          {showFavoriteButton ? (
+            <FavoriteButton isActive={isFavorite} onToggle={onToggleFavorite} />
+          ) : null}
+        </View>
       </View>
 
       <Text className="mt-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
@@ -42,7 +52,8 @@ export const CourseCard = memo(({ course, onPress }: CourseCardProps) => {
       </View>
     </Pressable>
   );
-});
+  }
+);
 
 CourseCard.displayName = "CourseCard";
 

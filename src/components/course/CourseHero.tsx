@@ -1,16 +1,24 @@
+import { FavoriteButton } from "@/src/components/common/FavoriteButton";
 import type { Course } from "@/src/types/course";
 import { Text, View } from "react-native";
 
 interface CourseHeroProps {
   course: Course;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
-export const CourseHero = ({ course }: CourseHeroProps) => (
+export const CourseHero = ({ course, isFavorite = false, onToggleFavorite }: CourseHeroProps) => (
   <View className="rounded-3xl bg-indigo-600 p-5 shadow-lg">
-    <Text className="text-sm font-semibold uppercase tracking-wide text-white/80">
-      {course.department}
-    </Text>
-    <Text className="mt-2 text-3xl font-bold text-white">{course.name}</Text>
+    <View className="flex-row items-start justify-between">
+      <View>
+        <Text className="text-sm font-semibold uppercase tracking-wide text-white/80">
+          {course.department}
+        </Text>
+        <Text className="mt-2 text-3xl font-bold text-white">{course.name}</Text>
+      </View>
+      <FavoriteButton tone="onDark" isActive={isFavorite} onToggle={onToggleFavorite} />
+    </View>
     <Text className="mt-3 text-base text-white/90">{course.description}</Text>
     <View className="mt-4 flex-row flex-wrap gap-3">
       <HeroBadge label="Instructor" value={course.instructor} />
